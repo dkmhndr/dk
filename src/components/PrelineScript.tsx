@@ -9,6 +9,14 @@ declare global {
   }
 }
 
+function initHSStaticMethods() {
+  if (window.HSStaticMethods) {
+    window.HSStaticMethods.autoInit();
+  } else {
+    setTimeout(initHSStaticMethods, 100);
+  }
+}
+
 export default function PrelineScript() {
   const path = usePathname();
 
@@ -20,12 +28,5 @@ export default function PrelineScript() {
     initHSStaticMethods();
   }, [path]);
 
-  function initHSStaticMethods() {
-    if (window.HSStaticMethods) {
-      window.HSStaticMethods.autoInit();
-    } else {
-      setTimeout(initHSStaticMethods, 100);
-    }
-  }
   return null;
 }

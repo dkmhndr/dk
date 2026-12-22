@@ -36,7 +36,7 @@ const renderNode = {
         const { skillset } = node.data.target.fields;
         return (
           <div className='mb-8 mt-3 grid w-full grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3'>
-            {skillset.items.map((item: any, index: number) => (
+            {(skillset.items ?? []).map((item: any, index: number) => (
               <div
                 key={index}
                 className='bg-base-100 w-full pb-8'
@@ -44,7 +44,7 @@ const renderNode = {
                 <div className='main-box h-full p-6'>
                   <h4 className='text-2xl font-bold'>{item.title}</h4>
                   <ul className='list-disc text-lg'>
-                    {item.content.map((content: any, idx: number) => (
+                    {(Array.isArray(item.content) ? item.content : []).map((content: any, idx: number) => (
                       <li key={idx}>{content}</li>
                     ))}
                   </ul>

@@ -4,9 +4,9 @@ export const dynamic = 'force-dynamic';
 export async function GET() {
   try {
     const topTracks = await fetchTopTracks();
-    return Response.json(topTracks);
+    return Response.json(Array.isArray(topTracks) ? topTracks : []);
   } catch (error) {
     console.error(error);
-    return Response.json({ isPlaying: false });
+    return Response.json([]);
   }
 }

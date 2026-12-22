@@ -8,10 +8,11 @@ import Card from '@/components/ajarwicara/Card';
 
 export const LatestPosts = async () => {
   const latestPosts = await getAllPosts({ limit: 5, order: 'desc' });
+  const safePosts = Array.isArray(latestPosts) ? latestPosts : [];
 
   return (
     <div className='flex-no-wrap flex gap-6 px-2 py-4'>
-      {latestPosts.map((post) => {
+      {safePosts.map((post) => {
         const richText = post.fields.body as Document;
         const minRead = Math.ceil(richText.content.length / 200);
         const postDate = moment(post.sys.createdAt).format('DD/MMM/YY');

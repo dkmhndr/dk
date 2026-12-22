@@ -13,6 +13,7 @@ import SongHeader from "@/components/song/SongHeader";
 
 export async function generateStaticParams() {
   const songs = await getAllSongs();
+  if (!Array.isArray(songs)) return [];
   return songs.map((song) => {
     return {
       slug: song.fields.slug,
@@ -23,11 +24,12 @@ export async function generateStaticParams() {
 export async function generateMetadata({
   params,
 }: {
-  params: { slug: string };
+  params: Promise<{ slug: string }>;
 }) {
-  const song:any = await getSongBySlug(params.slug);
+  const { slug } = await params;
+  const song:any = await getSongBySlug(slug);
   if (!song) return {};
-  const songUrl = new URL(env.url.website + '/song/' + params.slug);
+  const songUrl = new URL(env.url.website + '/song/' + slug);
   // @ts-ignore
   return {
     ...generateSeoMeta({
@@ -57,10 +59,17 @@ export async function generateMetadata({
   };
 }
 
-export default async function Page({ params }: { params: { slug: string } }) {
+export default async function Page({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  const { slug } = await params;
   const songs = await getAllSongs();
-  const song = await getSongBySlug(params.slug);
-  const index = songs.findIndex((p) => p.sys.id === song.sys.id);
+  const song: any = await getSongBySlug(slug);
+  if (!song) return null;
+  const safeSongs = Array.isArray(songs) ? songs : [];
+  const index = safeSongs.findIndex((p) => p.sys.id === song.sys.id);
   if (!song) return null;
   const releaseDate = moment(song.sys.createdAt).format('DD MMMM YYYY');
   const richText = song.fields.story as Document;
@@ -69,16 +78,16 @@ export default async function Page({ params }: { params: { slug: string } }) {
     const links = [];
     if (index > 0) {
         links.push({
-            href: songs[index - 1].fields.slug,
+            href: safeSongs[index - 1].fields.slug,
             direction: 'left',
-            text: songs[index - 1].fields.title,
+            text: safeSongs[index - 1].fields.title,
         });
     }
-    if (index < songs.length - 1) {
+    if (index < safeSongs.length - 1) {
         links.push({
-            href: songs[index + 1].fields.slug,
+            href: safeSongs[index + 1].fields.slug,
             direction: 'right',
-            text: songs[index + 1].fields.title,
+            text: safeSongs[index + 1].fields.title,
         });
     }
 	return (

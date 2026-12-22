@@ -8,16 +8,17 @@ import PageTransition from '@/components/PageTransition';
 export default async function Page({
                                      params,
                                    }: {
-  params: { tag: string };
+  params: Promise<{ tag: string }>;
 }) {
-  const posts = await getPostByTag(params.tag)
+  const { tag } = await params;
+  const posts = await getPostByTag(tag)
   
   return (
       <PageTransition>
         <div className='flex flex-col justify-between gap-8 lg:flex-row'>
           <div className='h-fit flex-1 lg:sticky lg:top-8  lg:min-w-[27dvw]'>
             <BasicHeader
-                title={params.tag}
+                title={tag}
                 shorts="Ajarwicara"
             />
           </div>

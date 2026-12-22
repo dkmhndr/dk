@@ -1,6 +1,6 @@
 'use client';
 
-import { HTMLMotionProps, motion } from 'framer-motion';
+import { HTMLMotionProps, motion, type Transition } from 'framer-motion';
 import React, { forwardRef } from 'react';
 
 type PageTransitionProps = HTMLMotionProps<'div'>;
@@ -10,7 +10,7 @@ function PageTransition(
   { children, ...rest }: PageTransitionProps,
   ref: PageTransitionRef
 ) {
-  const transition = { duration: 0.6, ease: 'easeInOut' };
+  const transition: Transition = { duration: 0.6, ease: 'easeInOut' };
 
   return (
     <motion.div

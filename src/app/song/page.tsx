@@ -10,6 +10,7 @@ import Card from "@/components/spotify/Card";
 
 export default async function Page() {
   const songs = await getAllSongs();
+  const safeSongs = Array.isArray(songs) ? songs : [];
   
   return (
       <PageTransition>
@@ -22,7 +23,7 @@ export default async function Page() {
           </div>
           <div className='mx-auto w-full'>
             <div className="grid grid-cols-1 gap-4 lg:gap-6 lg:grid-cols-2 py-2">
-                {songs.map((song:any) => {
+                {safeSongs.map((song:any) => {
                     const releaseDate = moment(`${song.fields.releaseDate}`).format('DD MMMM YYYY');
                     return (
                         <Card

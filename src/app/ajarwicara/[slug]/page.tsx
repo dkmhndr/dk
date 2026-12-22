@@ -14,6 +14,7 @@ import { documentToReactComponents } from '@contentful/rich-text-react-renderer'
 
 export async function generateStaticParams() {
   const posts = await getAllPosts({ order: 'desc', limit: 1000 });
+  if (!Array.isArray(posts)) return [];
   return posts.map((post) => {
     return {
       slug: post.fields.slug,
@@ -24,11 +25,12 @@ export async function generateStaticParams() {
 export async function generateMetadata({
   params,
 }: {
-  params: { slug: string };
+  params: Promise<{ slug: string }>;
 }) {
-  const post: any = await getPostBySlug(params.slug);
+  const { slug } = await params;
+  const post: any = await getPostBySlug(slug);
   if (!post) return {};
-  const postUrl = new URL(env.url.website + '/ajarwicara/' + params.slug);
+  const postUrl = new URL(env.url.website + '/ajarwicara/' + slug);
   return {
     ...generateSeoMeta({
       title: post.fields.title as string,
@@ -57,10 +59,17 @@ export async function generateMetadata({
   };
 }
 
-export default async function Page({ params }: { params: { slug: string } }) {
+export default async function Page({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  const { slug } = await params;
   const posts = await getAllPosts({ order: 'desc', limit: 1000 });
-  const post = await getPostBySlug(params.slug);
-  const index = posts.findIndex((p) => p.sys.id === post.sys.id);
+  const post: any = await getPostBySlug(slug);
+  if (!post) return null;
+  const safePosts = Array.isArray(posts) ? posts : [];
+  const index = safePosts.findIndex((p) => p.sys.id === post.sys.id);
   if (!post) return null;
   const postDate = moment(post.sys.createdAt).format('DD MMMM YYYY');
   const richText = post.fields.body as Document;
@@ -78,20 +87,20 @@ export default async function Page({ params }: { params: { slug: string } }) {
   const minRead = Math.ceil(countWords / 200);
   // @ts-ignore
   const img = post.fields.thumbnail ? `https:${post.fields.thumbnail.fields?.file.url || ''}` : 'https://via.placeholder.com/1920x1080';
-	const tags = post.metadata.tags && post.metadata.tags.map((tag) => tag.sys.id);
+	const tags = (post.metadata?.tags ?? []).map((tag: any) => tag.sys.id);
     const links = [];
     if (index > 0) {
         links.push({
-            href: posts[index - 1].fields.slug,
+            href: safePosts[index - 1].fields.slug,
             direction: 'left',
-            text: posts[index - 1].fields.title,
+            text: safePosts[index - 1].fields.title,
         });
     }
-    if (index < posts.length - 1) {
+    if (index < safePosts.length - 1) {
         links.push({
-            href: posts[index + 1].fields.slug,
+            href: safePosts[index + 1].fields.slug,
             direction: 'right',
-            text: posts[index + 1].fields.title,
+            text: safePosts[index + 1].fields.title,
         });
     }
 	return (
@@ -112,11 +121,11 @@ export default async function Page({ params }: { params: { slug: string } }) {
           <RichTextRenderer document={richText} />
           <div className="lg:hidden">
             <div>
-              {!!tags.length && <div className='py-8'>
+              {!!tags?.length && <div className='py-8'>
                 <p>Tags</p>
                 <div className='h-0.5 w-full bg-gray-200 mt-2 mb-4'></div>
                 <div className="flex gap-3 justify-evenly">
-                  {tags.map((tag) => (
+                  {tags.map((tag: string) => (
                       <Link key={tag} href={`/ajarwicara/tag/${tag}`}
                             className='text-sm text-black dark:text-white hover:font-bold transition-all duration-300 rounded-full'>
                         ◎ {tag}

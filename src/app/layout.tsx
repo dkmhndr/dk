@@ -12,6 +12,8 @@ import Navbar from '@/components/layout/Navigation/Navbar';
 import PrelineScript from '@/components/PrelineScript';
 import { ThemeProvider } from '@/components/provider';
 
+config.autoAddCss = false;
+
 const jakarta = Plus_Jakarta_Sans({ subsets: ['latin'] });
 
 export const generateMetadata = async (): Promise<Metadata> =>
@@ -32,7 +34,6 @@ export default function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  config.autoAddCss = false;
   return (
     <html lang='en'>
       <script defer src="https://umami.dikamahendra.com/script.js" data-website-id={process.env.NEXT_PUBLIC_UMAMI_ID} />

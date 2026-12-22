@@ -4,9 +4,10 @@ import Image from 'next/image';
 import Link from 'next/link';
 
 const PostCards = ({ entries }: { entries: any }) => {
+    const safeEntries = Array.isArray(entries) ? entries : [];
     return (
         <>
-            {entries.map((entry: any) => {
+            {safeEntries.map((entry: any) => {
                 const richText = entry.fields.body as Document;
                 const countWords = richText.content.reduce((acc, cur) => {
                   if (cur.nodeType === 'paragraph') {
@@ -38,7 +39,7 @@ const PostCards = ({ entries }: { entries: any }) => {
                                         {entry.fields.shorts}
                                     </p>
                                     <div className="py-4 flex flex-wrap items-start justify-start gap-2 w-fit">
-                                        {entry.metadata.tags.map((tag: any) => (
+                                        {(entry.metadata?.tags ?? []).map((tag: any) => (
                                             <div key={tag.sys.id}>
                                                 <Link href={`/ajarwicara/tag/${tag.sys.id}`}>
                                                     <div
@@ -67,7 +68,7 @@ const PostCards = ({ entries }: { entries: any }) => {
                 </div>
                 )
             })}
-            {entries.length === 0 && (
+            {safeEntries.length === 0 && (
                 <h5 className="text-center">No posts yet</h5>
             )}
         </>

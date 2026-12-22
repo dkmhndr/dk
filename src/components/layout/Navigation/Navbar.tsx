@@ -34,7 +34,7 @@ export default function Navbar() {
 
   const [hasMounted, setHasMounted] = useState(false);
 
-  useEffect(() => setHasMounted(true));
+  useEffect(() => setHasMounted(true), []);
 
   if (!hasMounted) return null;
   return (

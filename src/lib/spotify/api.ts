@@ -57,10 +57,10 @@ export const fetchNowPlaying = async () => {
 
     const isPlaying = song.is_playing;
     const title = song.item.name;
-    const artist = song.item.artists.map((_artist) => _artist.name).join(', ');
+    const artist = (song.item.artists ?? []).map((_artist) => _artist.name).join(', ');
     const album = song.item.album.name;
-    const year = song.item.album.release_date.split('-')[0];
-    const albumImageUrl = song.item.album.images[0].url;
+    const year = song.item.album.release_date?.split('-')[0] || '';
+    const albumImageUrl = song.item.album.images?.[0]?.url || '';
     const songUrl = song.item.external_urls.spotify;
     const id = song.item.id;
 
@@ -81,15 +81,23 @@ export const fetchTopTracks = async () => {
         Authorization: `Bearer ${access_token}`,
       },
       cache: 'no-store',
-    }).then((res) => {
-      return res;
     });
 
+    if (!response.ok) {
+      console.error(
+        `Spotify top tracks failed: ${response.status} ${response.statusText}`
+      );
+      return [];
+    }
+
     const { items }: SpotifyTopTracks = await response.json();
-    return items && items.map((track) => ({
-      albumImageUrl: track.album.images[0].url || '',
+    if (!Array.isArray(items)) {
+      return [];
+    }
+    return items.map((track) => ({
+      albumImageUrl: track.album.images?.[0]?.url || '',
       album: track.album,
-      artist: track.artists.map((a) => a.name).join(', '),
+      artist: (track.artists ?? []).map((a) => a.name).join(', '),
       songUrl: track.external_urls.spotify,
       title: track.name,
       id: track.id,
